@@ -1,0 +1,45 @@
+name: Verify Lean 4.36.0 Suite & Exact Oracle
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify-lean-and-oracle:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install elan & pinned Lean 4.36.0 toolchain
+        run: |
+          curl https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -sSf | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          "$HOME/.elan/bin/elan" toolchain install "$(cat lean-toolchain)"
+
+      - name: Build zero-Mathlib Lean 4.36.0 library & Solution
+        run: |
+          lake build FrontierCrowns Solution
+
+      - name: Independent fresh kernel check (leanchecker --fresh)
+        run: |
+          lake env leanchecker --fresh FrontierCrowns
+          lake env leanchecker --fresh Solution
+
+      - name: Audit axioms (VerifyAxioms.lean) & README parity
+        run: |
+          lake env lean VerifyAxioms.lean > /tmp/axioms_live.txt
+          cat /tmp/axioms_live.txt
+          python3 scripts/check_readme_axioms.py /tmp/axioms_live.txt
+
+      - name: Run zero-float exact Python oracle & live Lean tamper test
+        run: |
+          python3 scripts/verify_all.py --tamper-test
+
+      - name: Verify SHA-256 checksum manifest
+        run: |
+          sha256sum --strict -c CHECKSUMS.sha256

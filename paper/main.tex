@@ -1,0 +1,464 @@
+\documentclass[11pt,reqno]{amsart}
+
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,array,longtable}
+\usepackage{placeins}
+\usepackage[margin=1in]{geometry}
+\usepackage[obeyspaces,spaces]{url}
+\usepackage{xurl}
+\usepackage[colorlinks=true,linkcolor=blue!60!black,citecolor=green!45!black,urlcolor=blue!65!black]{hyperref}
+
+\emergencystretch=2.5em
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\code}[1]{{\upshape\footnotesize\nolinkurl{#1}}}
+
+\title[Zero-Mathlib Five-Pillar Frontier Suite for Erd\H{o}s \#142]{%
+A Zero-Mathlib Lean~4 Five-Pillar Frontier Suite for Erd\H{o}s~\#142:\\
+All-$k$ $D$-Flow, All-Odd Shannon Capacity, $4c$ Obstructions,\\
+Ellenberg--Gijswijt $2.75510462$, 66-Prime Paley--S\'ark\"ozy Closure,\\
+and Tier-11 Rankin Lower Bounds ($k \le 2048$)}
+
+\author{Alexander Stephen Donahue}
+\address{Independent Researcher, Spokane, WA, USA}
+\email{0\_0@0thernes.art}
+\thanks{ORCID: \href{https://orcid.org/0009-0006-8168-9648}{0009-0006-8168-9648}.
+Web: \url{https://0thernes.art}.
+Code and machine-checked Lean~4.36.0 proofs:
+\url{https://github.com/0thernes/erdos-142-dflow-allk-shannon-allodd-4cbarriers-eg2755-tier11}.
+Status: Preprint; not peer reviewed.}
+
+\subjclass[2020]{Primary 11B25, 05D10; Secondary 05C69, 11B30, 68V20}
+\keywords{Erd\H{o}s Problem 142, Szemer\'edi's theorem, cap set problem, slice rank,
+Shannon capacity of odd cycles, Paley graphs, S\'ark\"ozy's theorem, Rankin lower bounds,
+Lean~4 formal verification}
+
+\begin{document}
+
+\begin{abstract}
+We present a self-contained, zero-Mathlib Lean~4.36.0 formalization and mathematical study
+addressing five orthogonal frontier targets surrounding Erd\H{o}s Problem~\#142 and its
+associated extremal combinatorics benchmarks ($4a$, $4b$, $4c$, Shannon capacity of odd
+cycles, Paley--S\'ark\"ozy square-difference-free sets, and Rankin progression-free lower
+bounds). Every exported theorem compiles under \code{-DautoImplicit=false} and
+\code{-DwarningAsError=true} with zero \code{sorry}, zero \code{admit}, zero
+\code{native\_decide}, and zero external library dependencies, independently replayed by
+\code{leanchecker --fresh} and audited strictly within standard Lean axioms.
+
+Our five principal contributions are:
+(1) a universal all-$k$ $D$-Flow periodic-to-interval equivalence, De~Bruijn potential
+duality, the exact all-prime plateau $\beta_p(D) = (p-1)/p$ ($1 \le D < p$), and pure-kernel
+closures $\beta_3(3)=1/2$, $\beta_3(4..8)=4/9$, and $\beta_4(1)=3/4 > 2/3=\beta_4(2..3)$;
+(2) a universal shifted Baumert interleaved contraction $C_{n+2} \to C_n$ proving that
+\emph{every} odd cycle $C_N$ ($N = 2m+1 \ge 17$) strictly surpasses Hales's classical
+$d=8$ Shannon lower bound, improving all $14$ published $3\bmod 4$ benchmarks
+$C_{31},\dots,C_{83}$ and establishing $13$ new records $C_{87},\dots,C_{135}$;
+(3) exact $\F_2$ fiber-collision, rank-$1$ coarea, and signed quadratic barriers for $4c$
+architectures paired with explicit non-additive cap escapes ($6 > 4$ in $\Z_5^2$, $20 > 16$
+in $\F_3^4$) and Collatz--Wielandt carry-coupled sub-eigenvalue bounds;
+(4) an end-to-end zero-Mathlib proof of the Ellenberg--Gijswijt / Tao slice-rank bound
+$r_3(\F_3^n) \le 3\cdot(2.75510462)^n$ ($\forall n \ge 0$), a universal all-odd-prime
+square-field closure $\omega(P_{p^2}) = \alpha(P_{p^2}) = p$, and five new pure-kernel
+Paley--S\'ark\"ozy closures ($P_{733}, P_{757}, P_{761}, P_{769}, P_{773}$, all
+$\omega = \alpha = 11$) extending the unbroken certified chain to $66$ consecutive
+$p \equiv 1 \pmod 4$ primes ($\le 773$); and
+(5) a world-first pure-kernel Tier-11 Rankin lower-bound sweep ($k=1025,\dots,2048$,
+yielding $2{,}046$ consecutive certified lengths $k=3,\dots,2048$), a Tier-11 $D=512$
+separating half-space operator, a zero-Mathlib Behrend sphere construction with
+unconditional exclusion of all sublinear power laws $r_k(N) \le C N^{a/b}$, and an
+explicitly labeled conditional (\code{REDUCTION\_ONLY}) dyadic reciprocal-sum bridge.
+
+\textbf{Honest Scope Boundary.} Erd\H{o}s Problem~\#142 (\$10{,}000), the exact asymptotic
+constants $C_{4a}, C_{4b}, C_{4c}$, the exact Shannon capacity $\Theta(C_N)$ ($N \ge 7$),
+and Rankin's asymptotic exponent $1/\lceil\log_2 k\rceil$ all remain \emph{open} worldwide.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction and Honest Verification Boundaries}
+\label{sec:intro}
+
+Erd\H{o}s Problem~\#142 (originating with Erd\H{o}s and Tur\'an~\cite{erdos1936} and
+qualitatively framed by Szemer\'edi's theorem~\cite{szemeredi1975}) asks for asymptotic
+estimates of $r_k(N)$, the maximum cardinality of a subset of $\{1,\dots,N\}$ containing
+no $k$-term arithmetic progression ($k$-AP), sharp enough to decide whether
+$\sum_{a \in A} 1/a = \infty$ forces arbitrarily long arithmetic progressions. Recent
+analytic breakthroughs by Kelley--Meka~\cite{kelley2023} ($k=3$) and
+Leng--Sah--Sawhney~\cite{leng2024} ($k \ge 5$) have narrowed the upper-bound frontier,
+while Behrend~\cite{behrend1946}, Rankin~\cite{rankin1961}, and O'Bryant~\cite{obryant2011}
+anchor the lower-bound hierarchy. Alongside the integer problem, three finite-field and
+extremal companion frontiers---the cap-set problem in $\F_3^n$ ($4a$,
+Ellenberg--Gijswijt~\cite{ellenberg2017}, Tao~\cite{tao2016slicerank}), square-difference-free
+sets and Paley cliques ($4b$, S\'ark\"ozy~\cite{sarkozy1978}, Blokhuis~\cite{blokhuis1984},
+Bloom--Maynard~\cite{bloom2022}), and carry-coupled modular constructions ($4c$)---together
+with Shannon capacities of odd cycles~\cite{baumert1971,hales1973}, form a tightly linked
+benchmark landscape.
+
+This paper documents a unified, zero-Mathlib Lean~4.36.0 verification suite
+(\code{FrontierCrowns}) that closes five distinct, non-overlapping clusters of exact
+combinatorial and number-theoretic theorems without relying on external mathematical
+libraries or trusted compiler evaluation (\code{native\_decide}).
+
+\begin{remark}[Epistemic Boundaries and Open Problems]
+Nothing in this monograph solves Erd\H{o}s Problem~\#142 (\$10{,}000), determines the
+exact asymptotic constants $C_{4a}, C_{4b}, C_{4c}$, evaluates $\Theta(C_N)$ for any odd
+$N \ge 7$, or improves the Rankin asymptotic exponent $1/\lceil\log_2 k\rceil$. Every claim
+in Table~\ref{tab:overview} is audited directly in Lean~4.36.0 and cross-checked by an
+AST-enforced zero-float Python oracle (\code{scripts/verify\_all.py}). This preprint has
+not undergone external peer review.
+\end{remark}
+
+\begin{table}[htbp]
+\centering
+\caption{Summary of the five machine-checked pillars in \code{FrontierCrowns} (Lean~4.36.0).}
+\label{tab:overview}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}c>{\raggedright\arraybackslash}p{3.95cm}>{\raggedright\arraybackslash}p{7.75cm}l@{}}
+\toprule
+Pillar & Lean Module(s) & Core Machine-Checked Theorem(s) & Class \\
+\midrule
+1 & \code{DFlowAllKAndDirectionTransfer} & All-prime $\beta_p(D)=(p-1)/p$; $\beta_3(4..8)=4/9$; $\beta_4(2..3)=2/3$; orbit/alteration gates & New \\
+2 & \code{ShiftedBaumertShannonAllOdd} & All odd $C_N$ ($N \ge 17$) beat Hales ($d=8$); $14/14$ Ahmed + $13$ records ($C_{87}\dots C_{135}$) & New \\
+3 & \code{FourCArchitectureBarriersAndEscape} & $\F_2$ fiber, rank-$1$, quadratic barriers; $6>4$ ($\Z_5^2$) \& $20>16$ ($\F_3^4$) escapes; Perron $\ge 2.618$ & New \\
+4 & \code{EllenbergGijswijtSliceRank}, \code{FourBPrimePowerWall}, \code{PaleyP733..773} & $r_3(\F_3^n) \le 3\cdot(2.75510462)^n$; all-odd-prime $\omega(P_{p^2})=\alpha(P_{p^2})=p$; $P_{733}\dots P_{773}$ ($66$ primes) & Formalized + New \\
+5 & \code{RankinTier11AndErdos142Exclusion} & Tier-11 ($k=1025..2048$); $D=512$ half-space; Behrend; power-law exclusion; \code{REDUCTION\_ONLY} bridge & New + Boundary \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\FloatBarrier
+\section{Pillar 1: Universal All-\texorpdfstring{$k$}{k} \texorpdfstring{$D$}{D}-Flow and Direction Transfer}
+\label{sec:pillar1}
+
+For integers $k \ge 3$ and $D \ge 1$, a Boolean sequence $a : \N \to \mathrm{Bool}$ is
+\emph{$(k, D)$-safe} on $\{0,\dots,N-1\}$ if no $x \in \N$ and step $1 \le d \le D$ satisfy
+$x + (k-1)d < N$ with $a(x + j d) = \mathrm{true}$ for all $0 \le j < k$. A $P$-periodic
+word $w$ is \emph{$(k, D)$-safe periodic} if its infinite periodic repetition avoids every
+$k$-AP of step $1 \le d \le D$. Let $\mathrm{wt}_N(a) = |\{i < N : a(i)=\mathrm{true}\}|$.
+
+\begin{theorem}[All-$k$ Periodic-to-Interval Equivalence and De~Bruijn Duality]
+\label{thm:dflow}
+Formalized in \code{FrontierCrowns.DFlow}:
+\begin{enumerate}
+  \item \emph{Sharp $D$-zero buffer} (\code{dflow\_all\_k\_exact\_sandwich}):
+  Every $(k, D)$-safe prefix of length $N$ embeds into a $(k, D)$-safe periodic word of
+  period $N + D$ via $D$ trailing zeros, yielding exact upper and lower transfer between
+  finite-interval and periodic densities.
+  \item \emph{De~Bruijn potential duality} (\code{dflow\_all\_k\_potential\_dual}):
+  If a finite-state potential $\phi$ over $(k-1)D$-bit windows satisfies the edge-slack
+  inequality $q \cdot b + \phi(s') - \phi(s) \le p$ on every $(k, D)$-valid transition
+  $(s, b) \to s'$, then $q \cdot \mathrm{wt}_P(w) \le p \cdot P$ for every $(k, D)$-safe
+  $P$-periodic word $w$ ($P > 0$).
+  \item \emph{All-$k$ step-$1$ and all-prime plateau}
+  (\code{dflow\_all\_k\_d1\_exact}, \code{dflow\_all\_prime\_plateau\_exact}):
+  For all $k \ge 2$, $\beta_k(1) = (k-1)/k$. Moreover, for every prime $p$ and every
+  $1 \le D < p$, the exact density is constant at $\beta_p(D) = (p-1)/p$, witnessed by the
+  $p$-periodic zero-at-$0$ word and matched by the $p$-residue covering bound.
+  \item \emph{Exact higher-$D$ closures} (\code{dflow\_exact\_beta3\_d3},
+  \code{dflow\_exact\_beta3\_d4\_to\_d8}, \code{dflow\_exact\_beta4\_d1\_to\_d3}):
+  Using pure-kernel binary divide-and-conquer De~Bruijn dual verifiers ($256$ states for
+  $k=3$, $64$ states for $k=4$) and explicit safe periodic witnesses (\code{011000011} of
+  period~$9$ and \code{011100111011} of period~$12$), we establish
+  \[
+    \beta_3(3) = \frac{1}{2}, \qquad
+    \beta_3(D) = \frac{4}{9} \quad (4 \le D \le 8), \qquad
+    \beta_4(1) = \frac{3}{4} > \frac{2}{3} = \beta_4(D) \quad (2 \le D \le 3).
+  \]
+\end{enumerate}
+\end{theorem}
+
+The module additionally formalizes cleared-integer finite-field orbit-direction and
+alteration transfer gates over $\F_p^m$ (\code{dflow\_all\_k\_orbit\_direction\_gate},
+\code{dflow\_all\_k\_alteration\_gate}, \code{dflow\_all\_k\_dyadic\_erdos3\_bridge}), a
+non-vacuity witness $\beta_5(4) = 4/5$ (\code{dflow\_beta5\_d4\_exact}), and an adversarial
+control showing that the period-$8$ word \code{11010100} fails $(3,4)$-safety
+(\code{dflow\_adversarial\_word8\_not\_d4\_safe}).
+
+\FloatBarrier
+\section{Pillar 2: Shifted Baumert Contraction and All-Odd Shannon Capacity}
+\label{sec:pillar2}
+
+Let $C_N^{\boxtimes d}$ denote the $d$-fold strong graph product of the $N$-cycle, and let
+$\alpha(C_N^{\boxtimes d})$ denote its independence number. Hales~\cite{hales1973} proved
+the classical benchmark $\alpha(C_N^{\boxtimes 2}) \ge \lfloor N(N-1)/4 \rfloor$ (yielding
+the $d=8$ lower bound $H_8(N) = \bigl((N-1)^2/4 + (N-1)/2\bigr)^4$ for odd $N$), building
+on cyclic quotient packings of Baumert et al.~\cite{baumert1971}.
+
+\begin{definition}[Shifted Interleaved Contraction]
+For $n \ge 5$ and shift $s \in \Z_n$, define $\pi_s : C_{n+2} \to C_n$ by mapping
+$0, 2 \mapsto s$, $1, 3 \mapsto s+1$, and $x \mapsto (x - 2 + s) \bmod n$ for
+$4 \le x < n+2$.
+\end{definition}
+
+Because $\{0, 2\}$ and $\{1, 3\}$ are non-adjacent pairs in $C_{n+2}$, every fiber
+$\pi_s^{-1}(y)$ is an independent set of size $2$ for $y \in \{s, s+1\}$ and size $1$
+otherwise, while $\pi_s$ preserves adjacency/equality (closed-neighborhood homomorphism).
+Consequently, pulling back any independent set $I \subseteq C_n^{\boxtimes D}$ along
+$\pi_s^{\times D}$ produces an independent set of $C_{n+2}^{\boxtimes D}$ whose exact
+cardinality is $\sum_{x \in I} \prod_{j=1}^D |\pi_s^{-1}(x_j)|$
+(\code{shifted\_baumert\_strong\_product\_lift\_indep}).
+
+\begin{theorem}[Universal All-Odd-Cycle Dominance Over Hales at $d=8$]
+\label{thm:shannon}
+Formalized in \code{FrontierCrowns.ShannonAllOdd}:
+\begin{enumerate}
+  \item \emph{Exact pair-block weight and $O(1)$ hit count}
+  (\code{shifted\_pair\_block\_weight\_exact}, \code{gcd\_hit\_count\_exact}):
+  For the cyclic quotient packing on $C_{4q+1}^{\boxtimes 8}$ lifted to $C_{4q+3}^{\boxtimes 8}$,
+  each pair-block sum takes exact weight $n+5$ on four residues $\{0, 1, 2, n-1\}$ and
+  $n+4$ otherwise, and exact modular congruence hit counts reduce to an $O(1)$ closed form
+  eliminating $O(M)$ enumeration inside the Lean kernel.
+  \item \emph{All odd cycles $N \ge 17$}
+  (\code{all\_1mod4\_d8\_shannon\_beats\_hales}, \code{all\_3mod4\_d8\_shannon\_beats\_hales},
+  \code{all\_odd\_cycles\_ge17\_d8\_shannon\_beats\_hales}):
+  For \emph{every} odd integer $N = 2m + 1 \ge 17$ (both $N \equiv 1 \pmod 4$ starting at
+  $C_{17}$ and $N \equiv 3 \pmod 4$ starting sharply at $C_{19}$), there exists a certified
+  independent set in $C_N^{\boxtimes 8}$ of size $S > H_8(N)$.
+  \item \emph{Benchmark sweep and new records}
+  (\code{shannon\_3mod4\_ahmed\_sweep\_14\_of\_14},
+  \code{shannon\_3mod4\_new\_records\_c87\_to\_c135}):
+  All $14$ published $3 \bmod 4$ benchmark values ($C_{31}, C_{35}, \dots, C_{83}$) are
+  strictly exceeded in $O(1)$ kernel time, and $13$ new certified $d=8$ records are
+  established for $C_{87},\dots,C_{135}$, reaching $\alpha(C_{135}^{\boxtimes 8}) \ge
+  424{,}400{,}205{,}554{,}375$.
+\end{enumerate}
+\end{theorem}
+
+\FloatBarrier
+\section{Pillar 3: \texorpdfstring{$4c$}{4c} Architecture Barriers, Non-Additive Escapes, and Carry Bounds}
+\label{sec:pillar3}
+
+In attempting to break the $4c$ barrier for modular progression-free constructions, several
+natural algebraic architectures encounter rigid structural ceilings. Pillar~3
+(\code{FrontierCrowns.FourCBarriers}) formalizes both the obstructions and the minimal
+finite escapes that break additivity:
+
+\begin{theorem}[$4c$ Structural Barriers and Non-Additive Escapes]
+\label{thm:4c}
+Formalized in \code{FrontierCrowns.FourCBarriers}:
+\begin{enumerate}
+  \item \emph{$\F_2$ fiber uniformity and half-rank collision}
+  (\code{f2_linear_fiber_card_exact} and \code{matrix_half_rank_fiber_collision}):
+  Every linear map $L : \F_2^d \to \F_2^r$ has uniform nonempty fibers of cardinality
+  $|\ker(L)|$ with $|\mathrm{im}(L)|\cdot|\ker(L)| = 2^d$; consequently, half-rank
+  projections force large intra-fiber collisions.
+  \item \emph{Rank-$1$ coarea and signed quadratic domination}
+  (\code{rank1\_two\_branch\_coarea\_barrier}, \code{signed\_quadratic\_two\_copy\_domination}):
+  Exact Cauchy--Schwarz inequalities prove that zero-cancellation bucketings dominate
+  signed quadratic two-copy sums.
+  \item \emph{Minimal non-additive cap escapes}
+  (\code{r3\_z5\_le\_2}, \code{nonadditive\_cap\_escape\_z5\_sq},
+  \code{r3\_f3\_sq\_le\_4}, \code{nonadditive\_cap\_escape\_f3\_4}):
+  Whereas $r_3(\Z_5) \le 2$ and $r_3(\F_3^2) \le 4$ (certified exhaustively over all
+  $2^9 = 512$ subsets via a binary tree), product rectangles satisfy
+  $|A \times B| \le r_3(G) r_3(H)$ (\code{rect\_product\_cap\_upper}), yet
+  $S_5 = \{(0,0),(0,1),(1,0),(1,1),(2,3),(4,3)\} \subset \Z_5^2$ is a $3$-AP-free cap of
+  size $6 > 4$, and the elliptic quadric $\{x \in \F_3^4 \setminus \{0\} : x_0^2+x_1^2+x_2^2+2x_3^2=0\}$
+  is a cap of size $20 > 16$.
+  \item \emph{Collatz--Wielandt carry-coupled lower bound}
+  (\code{collatz\_wielandt\_subeigen\_power\_lb},
+  \code{certified\_carry\_coupled\_and\_behrend\_gap}):
+  For any nonnegative matrix $T$ and positive sub-eigenvector $v$ with $T v \ge (\lambda/D) v$,
+  the iterated power obeys $D^k (T^k v)_i \ge \lambda^k v_i$. Instantiated on the
+  carry-coupled transition matrix $T = \bigl(\begin{smallmatrix} 2 & 1 \\ 1 & 1 \end{smallmatrix}\bigr)$
+  with $v = (1618, 1000)$, this certifies growth rate $\ge 2.618$.
+\end{enumerate}
+\end{theorem}
+
+\FloatBarrier
+\section{Pillar 4: Zero-Mathlib Ellenberg--Gijswijt \texorpdfstring{$2.75510462$}{2.75510462}, Universal \texorpdfstring{$\F_{p^2}$}{F\_p2} Closure, and 66-Prime Paley--S\'ark\"ozy Chain}
+\label{sec:pillar4}
+
+\subsection{End-to-End Zero-Mathlib Slice Rank and \texorpdfstring{$3 \cdot (2.75510462)^n$}{3 times 2.75510462 to the n}}
+
+Building directly on the polynomial method of Croot--Lev--Pach~\cite{croot2017},
+Ellenberg--Gijswijt~\cite{ellenberg2017}, and Tao's symmetric slice-rank
+formulation~\cite{tao2016slicerank}, module \code{FrontierCrowns.EllenbergGijswijt}
+develops the entire proof chain from first principles in Lean~4.36.0 with zero Mathlib:
+\begin{itemize}
+  \item $\F_3 = \mathrm{Fin}\,3$ field arithmetic ($a \neq 0 \implies a^2 = 1$), pivot-elimination
+  rank-nullity (\code{f3\_rank\_nullity}: $R < C \implies \exists v \neq 0,\, M v = 0$), and
+  disjoint-augmentation maximal-support kernel vectors (\code{f3\_max\_support\_kernel}:
+  $\exists v \in \ker(f),\, m \le r_1 + |\mathrm{supp}(v)|$);
+  \item Tao's diagonal slice-rank lower bound (\code{f3\_diagonal\_slice\_rank\_ge}:
+  any diagonal tensor $D(a,b,c) = d_a \delta_{a=b=c}$ with $d_a \neq 0$ over $\F_3$ has
+  slice rank $\ge m$);
+  \item Exact base-$3$ monomial expansion of $\prod_{i=0}^{n-1}(1 - (x_i+y_i+z_i)^2)$ into
+  three buckets of size $M(n, \lfloor 2n/3 \rfloor) = \#\{\alpha \in \{0,1,2\}^n : \sum \alpha_i \le \lfloor 2n/3 \rfloor\}$,
+  yielding $m \le 3 M(n, \lfloor 2n/3 \rfloor)$ (\code{tricolored\_sumfree\_le\_3\_monoCount});
+  \item Pure-integer Chernoff identity (\code{monoCount\_chernoff\_cube}): for all
+  $0 < p \le q$ and $n \ge 0$,
+  \[
+    M(n, \lfloor 2n/3 \rfloor)^3 (p^2 q^4)^n \le (q^2 + p q + p^2)^{3n}.
+  \]
+\end{itemize}
+
+\begin{theorem}[Zero-Mathlib Ellenberg--Gijswijt Tricolored Sum-Free and Cap-Set Bound]
+\label{thm:eg}
+Formalized in \code{tricolored\_sumfree\_eg\_275510462} and \code{capset\_f3\_eg\_275510462}.
+Substituting the exact rational witness $p/q = 59307/100000$ (and $35/59$) into
+\code{monoCount\_chernoff\_cube} proves unconditionally for every $n \ge 0$ and every
+cap set $A \subseteq \F_3^n$ (and every tricolored sum-free triple $(X,Y,Z)$ of size $m$):
+\[
+  m \cdot 100000000^n \le 3 \cdot 275510462^n,
+  \qquad\text{i.e.,}\qquad
+  r_3(\F_3^n) \le 3 \cdot (2.75510462)^n,
+\]
+strictly sharpening both the classical $2.756$ bound and $2.755105$ with zero floating-point
+arithmetic.
+\end{theorem}
+
+\subsection{Universal Prime-Square Paley--S\'ark\"ozy Closure and \texorpdfstring{$4b$}{4b} Wall Audit}
+
+In \code{FrontierCrowns.FourBPrimePower}, we construct the quadratic extension field
+$\F_{p^2} = \F_p(\sqrt{g})$ explicitly over \code{Nat}$\,\times\,$\code{Nat} for every odd prime $p$ and
+non-residue $g \in \F_p^\times$, proving by exact $2$-to-$1$ residue counting
+(\code{fp\_qr\_or\_g\_mul\_qr}) that every nonzero element of $\F_p$ is either $u^2$ or
+$g v^2$, hence a square in $\F_{p^2}$. Coupling this with the exact clique-independence
+product inequality $|C| \cdot |I| \le p^2$ (\code{paley\_fp2\_clique\_indep\_product})
+and self-complementarity recovers Blokhuis's saturation theorem~\cite{blokhuis1984} with zero
+Mathlib:
+
+\begin{theorem}[Universal All-Odd-Prime Closure $\omega(P_{p^2}) = \alpha(P_{p^2}) = p$]
+\label{thm:fp2}
+Formalized in \code{paley\_prime\_square\_exact\_all\_odd\_primes}. For every odd prime
+$p \ge 3$, quadratic non-residue $g \in \F_p^\times$, and non-square $\eta \in \F_{p^2}^\times$,
+the prime subfield $\F_p \times \{0\}$ is a maximum Paley clique of size $p$, $\eta \cdot \F_p$
+is a maximum square-difference-free set of size $p$, and every clique or independent set
+in $P_{p^2}$ has cardinality at most $p$.
+\end{theorem}
+
+The module also audits the exact cleared-integer $4b$ \code{q215} exponent wall
+(\code{fourb\_q215\_cleared\_integer\_wall\_audit}: $0.5 < 0.7580758318 < 0.7580765973 < 0.999987$,
+margin $7655 \times 10^{-10}$).
+
+\subsection{66-Prime Consecutive Paley--S\'ark\"ozy Closure (\texorpdfstring{$P_{733}\dots P_{773}$}{P733..P773})}
+
+For prime fields $\F_p$ with $p \equiv 1 \pmod 4$, we introduce a balanced-\code{cut}
+$S_3$-orbit bit-packed verifier (\code{FrontierCrowns.PaleyCertCore}) that compresses
+branch-and-bound proof spines from depth $\sim 70$ to depth $\le 25$ and stores both modular
+inverses and subgraph adjacency matrices as $O(1)$ GMP \code{Nat} bitfields. Using
+zero \code{native\_decide}, we certify all five consecutive $p \equiv 1 \pmod 4$ primes
+beyond $709$, extending the unbroken machine-checked Paley--S\'ark\"ozy chain from $61$
+primes ($\le 709$) to \textbf{$66$ consecutive primes ($\le 773$)}
+(\code{paley\_66\_consecutive\_closure\_733\_to\_773}; Table~\ref{tab:paley}).
+
+\begin{table}[htbp]
+\centering
+\caption{Five new pure-kernel Paley--S\'ark\"ozy closures extending the unbroken certified chain to $66$ primes ($\le 773$). All five satisfy $\omega(P_p) = \alpha(P_p) = 11$.}
+\label{tab:paley}
+\footnotesize
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}rrrrcl@{}}
+\toprule
+Prime $p$ & QNR $g$ & $S_3$ Orbits & Leaves & Max Depth & Certified $11$-Clique Witness in $P_p$ \\
+\midrule
+$733$ & $2$ & $31$ & $3{,}385$ & $25$ & $\{0, 1, 724, 707, 697, 693, 536, 656, 509, 495, 148\}$ \\
+$757$ & $2$ & $32$ & $2{,}404$ & $22$ & $\{0, 1, 747, 748, 658, 572, 412, 588, 511, 539, 176\}$ \\
+$761$ & $3$ & $32$ & $2{,}765$ & $24$ & $\{0, 1, 745, 743, 741, 724, 722, 703, 720, 149, 144\}$ \\
+$769$ & $7$ & $33$ & $4{,}217$ & $25$ & $\{0, 1, 761, 752, 760, 751, 376, 720, 675, 599, 579\}$ \\
+$773$ & $2$ & $32$ & $2{,}324$ & $21$ & $\{0, 1, 749, 763, 628, 604, 614, 390, 214, 69, 58\}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\FloatBarrier
+\section{Pillar 5: Tier-11 Rankin Sweep (\texorpdfstring{$k = 1025..2048$}{k = 1025..2048}), Behrend Sphere, and Erd\H{o}s~\#142 Boundaries}
+\label{sec:pillar5}
+
+Using exact pure-integer powering log-brackets $b^q \le 2^p a^q$ (\code{Log2UpperCert})
+for the five certified base stages $\rho_1 = 10/11$, $\rho_2 = 6949/11700$, $\rho_4 = 1/4$,
+$\rho_8 = 1/25$, and $\rho_{16} = 9781/49207500$ (\code{stage1\_to\_5\_log2\_certs},
+product $8260484960/699502230 < 11.810$), module \code{FrontierCrowns.RankinTier11}
+certifies the complete Tier-11 Rankin tower across all $1{,}024$ progression lengths
+$k \in [1025, 2048]$, extending the unbroken verified chain across Tiers~2--11 to
+\textbf{$2{,}046$ consecutive progression lengths ($k = 3,\dots,2048$)}:
+
+\begin{theorem}[Tier-11 Rankin Sweep, $D=512$ Separating Half-Space, and Erd\H{o}s~\#142 Exclusions]
+\label{thm:tier11}
+Formalized in \code{FrontierCrowns.RankinTier11}:
+\begin{enumerate}
+  \item \emph{Exact Tier-11 classical constant and complete sweep}
+  (\code{tier11\_classical\_exact\_identities}, \code{tier11\_all\_1024\_lengths\_beat\_rankin\_and\_obryant}):
+  Classical Rankin Tier~11 has exact integer constant $C_{\mathrm{Rankin}}(11) = 352$
+  (\code{classicTierPow 11} $= 352^{11}$), and O'Bryant's $k=2048$ constant satisfies
+  $C_{\mathrm{OB}}(2048) > 330.503$. Universally for every $k \in [1025, 2048]$:
+  \begin{align*}
+    C_k &< 234.614 < 352 && (1025 \le k \le 2047,\ \gamma=1,\ -33.35\%), \\
+    C_{2048} &< 220.286 < 330.503 < 352 && (k = 2048,\ \gamma=1/2,\ -37.42\%\text{ Rankin},\ -33.35\%\text{ O'B.}).
+  \end{align*}
+  \item \emph{Tier-11 $D = 512$ separating half-space} (\code{tier11\_d512\_separating\_halfspace}):
+  The finite-difference operator $\Phi_2(E)\Delta^{513}$ annihilates every period-$2$
+  sequence and every polynomial of degree $\le 512$, while separating every period-$3$
+  sequence $f$ via $\Phi_2(E)\Delta^{513} f(n) = 3^{256}(f(n+258) - f(n+256))$.
+  \item \emph{Rankin recurrence exponent fixed point and zero-Mathlib Behrend sphere}
+  (\code{rankin\_stage\_exponent\_fixed\_point}, \code{behrend\_sphere\_3ap\_free}):
+  The Rankin composition recurrence $e(r+1) = e(r)/(1+e(r))$ ($e(1)=1$) uniquely fixes
+  $e(r) = 1/r$. Directly via finite pigeonhole, carry-free base-$(2m-1)$ packing, and
+  strict sphere convexity, for every $d, m \ge 1$ there exists a duplicate-free $3$-AP-free
+  set $A \subseteq \{0,\dots,(2m-1)^d - 1\}$ with $(d(m-1)^2 + 1)|A| \ge m^d$.
+  \item \emph{Unconditional Erd\H{o}s~\#142 sublinear power-law exclusion}
+  (\code{erdos142\_unconditional\_sublinear\_power\_law\_exclusion}):
+  For every $k \ge 3$, rational $0 < a/b < 1$, and $C \ge 1$, there exists $N_0$ such that
+  every integer $N \ge N_0$ admits a duplicate-free $k$-AP-free set $A \subseteq \{0,\dots,N-1\}$
+  with $|A|^b > C^b N^a$ (i.e., $r_k(N) > C N^{a/b}$ unconditionally).
+  \item \emph{Honest Erd\H{o}s~\#142 boundary and \code{REDUCTION\_ONLY} dyadic bridge}
+  (\code{behrend\_strictly\_below\_every\_polylog},
+  \code{erdos142\_REDUCTION\_ONLY\_dyadic\_reciprocal\_convergence}):
+  Unconditionally, Behrend's stretched-exponential density $N \cdot 2^{-c\sqrt{L}}$ lies
+  strictly below every polylogarithmic density $N / L^M$ for large $L = s^2$, so Behrend
+  alone cannot refute Erd\H{o}s~\#142. Conversely (explicitly tagged \code{REDUCTION\_ONLY}),
+  if any $k$-AP-free set obeys $j(j+1)|A \cap [2^j, 2^{j+1})| \le C \cdot 2^{j+1}$ for all
+  $j \ge 1$, then its cleared-integer dyadic reciprocal sum is uniformly bounded strictly
+  below $2C$ for all $J \ge 0$.
+\end{enumerate}
+\end{theorem}
+
+\FloatBarrier
+\section{Formal Verification Architecture, Audits, and Transparency}
+\label{sec:verify}
+
+The repository compiles cleanly under pinned \code{leanprover/lean4:v4.36.0} with zero
+external dependencies:
+\begin{enumerate}
+  \item \code{lake build FrontierCrowns Solution} compiles all five pillars and the Palomar
+  solution module under \code{-DautoImplicit=false -DwarningAsError=true};
+  \item \code{lake env leanchecker --fresh FrontierCrowns} and
+  \code{lake env leanchecker --fresh Solution} independently replay the compiled
+  \code{.olean} proof terms in a fresh Lean kernel;
+  \item \code{lake env lean VerifyAxioms.lean} audits all $47/47$ headline theorems strictly
+  within \code{[propext, Classical.choice, Quot.sound]} ($14$ choice-free, $2$ zero-axiom)
+  with README parity enforced by \code{scripts/check\_readme\_axioms.py};
+  \item \code{python3 scripts/verify\_all.py --tamper-test} executes an AST-audited
+  zero-float exact integer oracle across all five pillars and confirms the active Lean
+  kernel rejects a deliberately false theorem with non-zero exit code.
+\end{enumerate}
+
+\subsection*{AI-Assistance and Authorship Disclosure}
+This research was conceived, directed, audited, and published by Alexander Stephen Donahue
+(Independent Researcher, Spokane, WA, USA; ORCID \code{0009-0006-8168-9648}). Large
+language model coding assistants were used to assist with Lean~4 proof engineering,
+certificate generation scripts, and \LaTeX{} typesetting; every mathematical theorem and
+numerical certificate was independently machine-checked by the Lean~4.36.0 kernel,
+\code{leanchecker --fresh}, and the exact integer oracle.
+
+\FloatBarrier
+\bibliographystyle{amsplain}
+\bibliography{refs}
+
+\end{document}

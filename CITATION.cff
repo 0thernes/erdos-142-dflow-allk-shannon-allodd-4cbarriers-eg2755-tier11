@@ -1,0 +1,24 @@
+cff-version: 1.2.0
+message: "If you cite this formalization or white paper, please use the metadata below."
+type: software
+title: "Five-Pillar Zero-Mathlib Lean 4 Breakthrough Suite for Erdos #142: All-k D-Flow, All-Odd Shannon Capacity, 4c Obstructions, Ellenberg-Gijswijt 2.75510462, 66-Prime Paley-Sarkozy Closure, and Tier-11 Rankin Sweep"
+authors:
+  - family-names: "Donahue"
+    given-names: "Alexander Stephen"
+    orcid: "https://orcid.org/0009-0006-8168-9648"
+    affiliation: "Independent Researcher, Spokane, WA, USA"
+    email: "0_0@0thernes.art"
+version: "1.0.0"
+date-released: "2026-12-26"
+license: Apache-2.0
+repository-code: "https://github.com/0thernes/erdos-142-dflow-allk-shannon-allodd-4cbarriers-eg2755-tier11"
+url: "https://0thernes.art"
+keywords:
+  - "Erdos Problem 142"
+  - "Szemeredi theorem"
+  - "Ellenberg-Gijswijt cap set"
+  - "Shannon capacity of odd cycles"
+  - "Paley graphs"
+  - "Sarkozy theorem"
+  - "Rankin lower bounds"
+  - "Lean 4 formal verification"

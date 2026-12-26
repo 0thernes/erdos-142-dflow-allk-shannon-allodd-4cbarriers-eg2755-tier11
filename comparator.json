@@ -1,0 +1,19 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "Solution",
+  "theorem_names": [
+    "FrontierCrowns.Challenge.target_pillar1_dflow_all_k_crowns",
+    "FrontierCrowns.Challenge.target_pillar2_shannon_all_odd_cycles",
+    "FrontierCrowns.Challenge.target_pillar3_fourc_barriers_and_escapes",
+    "FrontierCrowns.Challenge.target_pillar4a_eg_275510462",
+    "FrontierCrowns.Challenge.target_pillar4b_prime_square_all_odd",
+    "FrontierCrowns.Challenge.target_pillar4c_paley_66_closure",
+    "FrontierCrowns.Challenge.target_pillar5_tier11_and_erdos142_exclusion"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ],
+  "enable_nanoda": false
+}

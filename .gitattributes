@@ -1,0 +1,27 @@
+# Enforce consistent LF line endings across Windows and Linux CI so SHA-256
+# checksums and checksum-manifest checks stay byte-for-byte identical.
+* text=auto eol=lf
+
+*.lean text eol=lf
+*.toml text eol=lf
+*.yaml text eol=lf
+*.yml text eol=lf
+*.json text eol=lf
+*.py text eol=lf
+*.sh text eol=lf
+*.tex text eol=lf
+*.bib text eol=lf
+*.bbl text eol=lf
+*.md text eol=lf
+*.cff text eol=lf
+*.txt text eol=lf
+*.sha256 text eol=lf
+LICENSE text eol=lf
+
+*.pdf binary
+*.tar.gz binary
+*.gz binary
+*.zip binary
+*.tsr binary
+*.ots binary
+*.png binary

@@ -1,0 +1,18 @@
+name = "FrontierCrowns"
+defaultTargets = ["FrontierCrowns"]
+
+[[lean_lib]]
+name = "FrontierCrowns"
+moreLeanArgs = ["-DautoImplicit=false", "-DwarningAsError=true"]
+
+[[lean_lib]]
+name = "Challenge"
+moreLeanArgs = ["-DautoImplicit=false"]
+
+[[lean_lib]]
+name = "Solution"
+moreLeanArgs = ["-DautoImplicit=false", "-DwarningAsError=true"]
+
+[[lean_lib]]
+name = "VerifyAxioms"
+moreLeanArgs = ["-DautoImplicit=false", "-DwarningAsError=true"]
